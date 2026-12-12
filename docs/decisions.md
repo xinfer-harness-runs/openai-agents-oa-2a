@@ -25,3 +25,4 @@ Decisions made while building, newest last. For each: the date, the decision, an
 - 2026-12-11. Withdraw a draining copy's lease immediately under the placement lock and keep its HTTP listener available briefly for health checks. Clients can reconnect while the process finishes closing sockets and database work.
 - 2026-12-11. Keep final match snapshots available to connected seats and count each assigned table in placement. Run browser acceptance tests through the local proxy and exercise the three-minute idle interval with real elapsed time.
 - 2026-12-11. Use host-installed Caddy for the cloud deployment example so public TLS and certificate renewal work with the same Compose images used locally.
+- 2026-12-12. Use the existing 700-pixel breakpoint for the mobile home panel. Give the card fan its own row above the copy so translated text and signed-in controls can grow without overlapping the cards.

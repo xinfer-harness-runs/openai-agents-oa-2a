@@ -4,7 +4,7 @@
   background: #f5f3e9;
   font-synthesis: none;
   --felt: #174b40;
-  --ink: #173c34;
+  --ink: #26382f;
   --paper: #fffdf5;
   --gold: #edc781;
   --line: #d9d7c7;
@@ -59,10 +59,10 @@ header {
 }
 .brand b {
   width: 34px;
-  height: 37px;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  background: var(--ink);
+  background: var(--felt);
   color: var(--gold);
   border-radius: 5px;
   font-size: 27px;
@@ -78,7 +78,7 @@ nav a {
 }
 nav button,
 .controls button {
-  border: 1px solid #b9beb0;
+  border: 1px solid var(--line);
   background: transparent;
   border-radius: 6px;
   padding: 7px 15px;
@@ -87,7 +87,6 @@ nav button,
 }
 .home {
   padding: clamp(14px, 4vw, 56px);
-  max-width: 1440px;
   margin: auto;
 }
 .hero,
@@ -143,23 +142,12 @@ nav button,
   line-height: 1.6;
   color: #e4e7d9;
 }
-.hero form {
-  margin: 25px 0 0;
-  max-width: 320px;
-}
 .hero label {
   font-size: 13px;
   font-weight: 600;
 }
-.hero input {
-  display: block;
-  padding: 12px 14px;
-  border: 1px solid #dadbc6;
-  border-radius: 5px;
-  background: var(--paper);
-  width: 100%;
-  margin: 8px 0 12px;
-  color: var(--ink);
+.voice-choice input {
+  margin: 0;
 }
 button.gold {
   background: var(--gold);
@@ -178,7 +166,7 @@ button.gold {
 .fan {
   position: absolute;
   right: 6%;
-  width: 38%;
+  width: min(38%, 460px);
   height: 70%;
   top: 16%;
   display: grid;
@@ -247,6 +235,7 @@ button.gold {
   margin-top: 32px;
 }
 .guide h3 {
+  font-family: Georgia, serif;
   font-size: 18px;
   margin-bottom: 4px;
 }
@@ -534,21 +523,20 @@ button.gold {
     font-size: 22px;
   }
   .brand b {
-    height: 30px;
-    width: 28px;
+    width: 30px;
     font-size: 22px;
   }
   nav {
     gap: 14px;
   }
   .home {
-    padding: 10px;
+    padding: 14px;
   }
   .hero {
     display: flex;
     padding: 30px 24px;
-    align-items: flex-end;
-    min-height: 550px;
+    flex-direction: column;
+    gap: 20px;
   }
   .hero-copy {
     width: 100%;
@@ -562,13 +550,12 @@ button.gold {
   .fan {
     height: 170px;
     width: 160px;
-    top: 24px;
-    right: 15%;
+    position: relative;
+    inset: auto;
+    order: -1;
   }
-  .hero p {
-    max-width: 270px;
-  }
-  .hero form {
+  .hero p,
+  .hero .home-actions {
     max-width: 100%;
   }
   .poster {
