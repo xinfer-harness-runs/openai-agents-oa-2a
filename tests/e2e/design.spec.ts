@@ -93,3 +93,136 @@ test('R75 signed-in actions fill the column with room voice beside its checkbox'
   expect(checkbox.y).toBeGreaterThan(start.y + start.height)
   expect(create.y).toBeGreaterThan(checkbox.y + checkbox.height)
 })
+
+test('R76 invitation links and empty message follow the home panel', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('session', 'layout-fixture'))
+  let invitations: { tableId: string, creatorName: string }[] = []
+  await page.route('**/api/invitations', route => route.fulfill({ json: invitations }))
+  await page.goto('/')
+  const list = page.getByRole('list', { name: 'Invitations' })
+  await expect(list).toBeAttached()
+  await expect(list).toBeEmpty()
+  await expect(page.getByText('No invitations yet.')).toBeVisible()
+  const panel = await bounds(page.locator('.hero'))
+  const heading = await bounds(page.getByRole('heading', { name: 'Invitations' }))
+  expect(heading.y).toBeGreaterThan(panel.y + panel.height)
+  invitations = [{ tableId: 'sample', creatorName: 'Lin' }]
+  await page.reload()
+  await expect(list.getByRole('link', { name: 'Lin' })).toHaveAttribute('href', '/tables/sample')
+  await expect(page.getByText('No invitations yet.')).toHaveCount(0)
+})
+
+for (const width of [1280, 390]) {
+  test('R76 sheets, fields, links and seats at ' + width, async ({ page }) => {
+    const phone = width === 390
+    await page.setViewportSize({ width, height: phone ? 844 : 720 })
+    await page.addInitScript(() => localStorage.setItem('session', 'layout-fixture'))
+    await page.route('**/api/config', route => route.fulfill({ json: { email: true, siteKey: null } }))
+    await page.route('**/api/tables/sample', route => route.fulfill({
+      json: { seats: [{ name: 'Lin' }, 'bot', 'model', 'empty'], creator: true, seat: 0 }
+    }))
+    for (const [path, title] of [
+      ['/signup', 'Sign up'], ['/signin', 'Sign in'],
+      ['/forgot-password', 'Reset password'], ['/tables/sample', 'Private table']
+    ]) {
+      await page.goto(path)
+      const sheet = page.locator('.sheet')
+      const box = await bounds(sheet)
+      expect(box.width).toBeLessThanOrEqual(500)
+      expect(box.x * 2 + box.width).toBeCloseTo(width)
+      if (phone) expect(box.x).toBeCloseTo(14)
+      await expect(sheet).toHaveCSS('background-color', 'rgb(255, 253, 245)')
+      await expect(sheet).toHaveCSS('border-top-color', felt)
+      await expect(sheet).toHaveCSS('border-top-width', '5px')
+      const heading = sheet.getByRole('heading', { name: title })
+      await expect(heading).toHaveCSS('font-family', /Georgia/)
+      const form = await bounds(sheet.locator('form'))
+      for (const field of await sheet.locator('form label').all()) {
+        const label = await bounds(field)
+        const input = await bounds(field.locator('input'))
+        expect(input.width).toBeCloseTo(form.width)
+        expect(input.y).toBeGreaterThan(label.y + 8)
+      }
+      const button = sheet.locator('form button')
+      expect((await bounds(button)).width).toBeCloseTo(form.width)
+      if (path === '/tables/sample') {
+        const seats = sheet.getByRole('listitem')
+        await expect(seats).toHaveCount(4)
+        for (const [i, name] of ['Lin', 'bot', 'AI player', 'empty'].entries()) {
+          await expect(seats.nth(i)).toContainText('Seat ' + (i + 1))
+          await expect(seats.nth(i).locator('strong')).toHaveText(name)
+        }
+        const [a, b, c, d] = await Promise.all((await seats.all()).map(bounds))
+        expect(a.y).toBe(b.y)
+        expect(c.y).toBe(d.y)
+        expect(c.y).toBeGreaterThan(a.y)
+        expect(b.x).toBeGreaterThan(a.x)
+        const add = await bounds(sheet.getByRole('button', { name: 'Add bot' }))
+        const ai = await bounds(sheet.getByRole('button', { name: 'Add AI player' }))
+        expect(ai.y).toBeCloseTo(add.y)
+        const start = sheet.getByRole('button', { name: 'Start match' })
+        await expect(start).toHaveCSS('background-color', gold)
+        expect((await bounds(start)).y).toBeGreaterThan(ai.y + ai.height)
+      } else {
+        await expect(button).toHaveCSS('background-color', gold)
+        const links = sheet.getByRole('link')
+        const first = await bounds(links.first())
+        expect(first.x).toBeCloseTo(form.x)
+        expect(first.y).toBeGreaterThan(form.y + form.height)
+        if (path === '/signin') {
+          const last = await bounds(links.last())
+          expect(last.x + last.width).toBeCloseTo(form.x + form.width)
+          expect(last.y).toBe(first.y)
+        }
+      }
+    }
+  })
+}
+
+test('R76 reset page keeps its sheet when email is unavailable', async ({ page }) => {
+  await page.route('**/api/config', route => route.fulfill({ json: { email: false, siteKey: null } }))
+  await page.goto('/forgot-password')
+  const sheet = page.locator('.sheet')
+  await expect(sheet.getByRole('heading', { name: 'Reset password' })).toBeVisible()
+  await expect(sheet.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect(sheet.getByRole('textbox')).toHaveCount(0)
+  await page.getByRole('button', { name: '中文' }).click()
+  await expect(sheet.getByRole('heading', { name: '重置密码' })).toBeVisible()
+})
+
+test('R76 verification, refusal and code controls stay in the account sheet', async ({ page }) => {
+  await page.route('**/api/config', route => route.fulfill({ json: { email: true, siteKey: 'fixture' } }))
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.turnstile = {
+      render(el, options) { el.textContent = 'Verification'; options.callback('verified'); return 'widget' },
+      remove() {}
+    }`
+  }))
+  for (const [path, submit, endpoint, next] of [
+    ['/signup', 'Sign up', 'signup', 'Confirm'],
+    ['/forgot-password', 'Send code', 'password/forgot', 'Reset password']
+  ]) {
+    let status = 403
+    await page.route('**/api/' + endpoint, route => route.fulfill({ status, json: {} }))
+    await page.goto(path)
+    const form = page.locator('.sheet form')
+    await form.getByLabel('Email').fill('design@example.org')
+    if (path === '/signup') {
+      await form.getByLabel('Password').fill('longpassword')
+      await form.getByLabel('Display name').fill('Lin')
+    }
+    const widget = form.getByText('Verification')
+    const button = form.getByRole('button', { name: submit })
+    const check = await bounds(widget)
+    expect((await bounds(button)).y).toBeGreaterThanOrEqual(check.y + check.height)
+    await button.click()
+    await expect(form.getByRole('alert')).toHaveCSS('color', 'rgb(150, 61, 51)')
+    status = 200
+    await button.click()
+    await expect(form.getByLabel('Code')).toBeVisible()
+    const nextButton = form.getByRole('button', { name: next })
+    await expect(nextButton).toHaveCSS('background-color', gold)
+    expect((await bounds(nextButton)).width).toBeCloseTo((await bounds(form)).width)
+  }
+})

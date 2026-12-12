@@ -16,8 +16,10 @@ export function Invitations({t}:{t:Translate}){
     return ()=>{live=false;clearInterval(timer)}
   },[])
   return <section className="invites"><h2>{t('Invitations','收到的邀请')}</h2>
-    <ul aria-label={t('Invitations','收到的邀请')}>{items.map(i=><li key={i.tableId}><a href={'/tables/'+i.tableId}>{i.creatorName}</a></li>)}
-    {!items.length&&<li role="presentation">{t('No invitations yet.','暂无邀请。')}</li>}</ul>
+    <ul aria-label={t('Invitations','收到的邀请')}>{items.map(i=>
+      <li key={i.tableId}><a href={'/tables/'+i.tableId}>{i.creatorName}</a></li>
+    )}</ul>
+    {!items.length&&<p>{t('No invitations yet.','暂无邀请。')}</p>}
   </section>
 }
 type Lobby={roomVoice:boolean,seats:Seat[],creator:boolean,seat:number,seatToken?:string,started:boolean}

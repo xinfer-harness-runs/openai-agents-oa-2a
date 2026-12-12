@@ -70,11 +70,10 @@ export function AccountPage({t,config}:{t:Translate,config:Config}){
     } catch(err){setError(Number(err)||500)}
     finally{setBusy(false);setAttempt(n=>n+1)}
   }
-  if(forgot&&!config.email) return <main className="account"><a href="/signin">{t('Sign in','登录')}</a></main>
   return <main className="account"><section className="sheet">
     <h1>{title}</h1>
     {second&&<p>{t('Enter the six-digit code sent to ','请输入发送到以下邮箱的六位验证码：')}{email}</p>}
-    <form onSubmit={submit}>
+    {(!forgot || config.email) && <form onSubmit={submit}>
       {!second&&<label>{t('Email','邮箱')}<input type="email" name="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>}
       {second&&<label>{t('Code','验证码')}<input name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required/></label>}
       {(!second&&!forgot||second&&forgot)&&<label>{second?t('New password','新密码'):t('Password','密码')}
@@ -83,7 +82,7 @@ export function AccountPage({t,config}:{t:Translate,config:Config}){
       {challenge&&<Challenge key={attempt} siteKey={challenge} language={document.documentElement.lang} onToken={setToken}/>}
       <button className="gold" disabled={busy||!!challenge&&!token}>{submitLabel}</button>
       {!!error&&<p role="alert">{problem(error,t)}</p>}
-    </form>
+    </form>}
     <div className="links">
       <a href={signup||forgot?'/signin':'/signup'}>{signup||forgot?t('Sign in','登录'):t('Sign up','注册')}</a>
       {config.email&&!signup&&!forgot&&<a href="/forgot-password">{t('Forgot password?','忘记密码？')}</a>}

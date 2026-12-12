@@ -26,3 +26,5 @@ Decisions made while building, newest last. For each: the date, the decision, an
 - 2026-12-11. Keep final match snapshots available to connected seats and count each assigned table in placement. Run browser acceptance tests through the local proxy and exercise the three-minute idle interval with real elapsed time.
 - 2026-12-11. Use host-installed Caddy for the cloud deployment example so public TLS and certificate renewal work with the same Compose images used locally.
 - 2026-12-12. Use the existing 700-pixel breakpoint for the mobile home panel. Give the card fan its own row above the copy so translated text and signed-in controls can grow without overlapping the cards.
+- 2026-12-12. Keep the named invitations list present when empty, with the bilingual empty message in a sibling paragraph. This preserves the list for navigation and gives it an accurate item count.
+- 2026-12-12. A direct visit to password reset without an email provider uses the same sheet and heading, with its existing sign-in link. Code entry still depends on the provider.
